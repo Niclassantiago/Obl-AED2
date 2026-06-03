@@ -104,18 +104,19 @@ public class ImplementacionSistema implements Sistema {
             return Retorno.error2("El código no cumple el formato AA-BBB-CCCCCC.");
         }
         // ERROR_3: ya existe mercadería con ese id
-        if (mercaderiasPorId.existe(clavePorId(id))) {
+        if (mercaderiasPorId.existe(MercaderiaPorId.clave(id))) {
             return Retorno.error3("Ya existe una mercadería con ese id.");
         }
         // ERROR_4: ya existe mercadería con ese codigo
-        if (mercaderiasPorCodigo.existe(clavePorCodigo(codigo))) {
+        if (mercaderiasPorCodigo.existe(MercaderiaPorCodigo.clave(codigo))) {
             return Retorno.error4("Ya existe una mercadería con ese código.");
         }
 
         Mercaderia mercaderia = new Mercaderia(id, codigo, descripcion, fragil, categoria);
-        mercaderiasPorId.insertar(new MercaderiaPorId(mercaderia));
+        MercaderiaPorId porId = new MercaderiaPorId(mercaderia);
+        mercaderiasPorId.insertar(porId);
         mercaderiasPorCodigo.insertar(new MercaderiaPorCodigo(mercaderia));
-        mercaderiasPorCategoria[categoria.getIndice()].insertar(new MercaderiaPorId(mercaderia));
+        mercaderiasPorCategoria[categoria.getIndice()].insertar(porId);
 
         return Retorno.ok();
     }
@@ -127,7 +128,7 @@ public class ImplementacionSistema implements Sistema {
         if (esVacio(id)) {
             return Retorno.error1("El id es obligatorio.");
         }
-        MercaderiaPorId clave = clavePorId(id);
+        MercaderiaPorId clave = MercaderiaPorId.clave(id);
         // valorEntero: cantidad de nodos recorridos durante la búsqueda
         int visitados = mercaderiasPorId.contarVisitadosEnBusqueda(clave);
         MercaderiaPorId encontrada = mercaderiasPorId.buscar(clave);
@@ -150,16 +151,6 @@ public class ImplementacionSistema implements Sistema {
 
     private boolean esVacio(String s) {
         return s == null || s.trim().isEmpty();
-    }
-
-    /** Construye una clave de búsqueda por id (solo el id es relevante para compareTo). */
-    private MercaderiaPorId clavePorId(String id) {
-        return new MercaderiaPorId(new Mercaderia(id, null, null, false, null));
-    }
-
-    /** Construye una clave de búsqueda por código (solo el código es relevante para compareTo). */
-    private MercaderiaPorCodigo clavePorCodigo(String codigo) {
-        return new MercaderiaPorCodigo(new Mercaderia(null, codigo, null, false, null));
     }
 
     // ===================== 05 - PERSONA 2 =====================

@@ -13,9 +13,25 @@ package dominio;
 public class MercaderiaPorId implements Comparable<MercaderiaPorId> {
 
     private final Mercaderia mercaderia;
+    private final String id;
 
     public MercaderiaPorId(Mercaderia mercaderia) {
         this.mercaderia = mercaderia;
+        this.id = mercaderia.getId();
+    }
+
+    private MercaderiaPorId(String id) {
+        this.mercaderia = null;
+        this.id = id;
+    }
+
+    /**
+     * Clave de búsqueda por id: lleva solo el id (lo único que participa en
+     * compareTo), sin fabricar una Mercaderia ficticia. Se mantiene junto a
+     * compareTo para que ambos cambien siempre en conjunto.
+     */
+    public static MercaderiaPorId clave(String id) {
+        return new MercaderiaPorId(id);
     }
 
     public Mercaderia getMercaderia() {
@@ -24,7 +40,7 @@ public class MercaderiaPorId implements Comparable<MercaderiaPorId> {
 
     @Override
     public int compareTo(MercaderiaPorId otra) {
-        return this.mercaderia.getId().compareTo(otra.mercaderia.getId());
+        return this.id.compareTo(otra.id);
     }
 
     @Override
