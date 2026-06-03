@@ -95,30 +95,71 @@ public class ImplementacionSistema implements Sistema {
     @Override
     public Retorno registrarMercaderia(String id, String codigo, String descripcion,
                                        boolean fragil, Categoria categoria) {
-        // TODO Persona 1:
-        //  - ERROR_1 si algún parámetro es vacío/null
-        //  - ERROR_2 si el codigo no cumple la regex AA-BBB-CCCCCC
-        //  - ERROR_3 si ya existe mercadería con ese id
-        //  - ERROR_4 si ya existe mercadería con ese codigo
-        //  - insertar en mercaderiasPorId, mercaderiasPorCodigo y el ABB de su categoría
-        return Retorno.noImplementada();
+        // ERROR_1: algún parámetro vacío/null
+        if (esVacio(id) || esVacio(codigo) || esVacio(descripcion) || categoria == null) {
+            return Retorno.error1("Todos los parámetros son obligatorios.");
+        }
+        // ERROR_2: el codigo no cumple el formato AA-BBB-CCCCCC
+        if (!codigo.matches("[A-Za-z]{2}-[0-9]{3}-[A-Za-z0-9]{6}")) {
+            return Retorno.error2("El código no cumple el formato AA-BBB-CCCCCC.");
+        }
+        // ERROR_3: ya existe mercadería con ese id
+        if (mercaderiasPorId.existe(clavePorId(id))) {
+            return Retorno.error3("Ya existe una mercadería con ese id.");
+        }
+        // ERROR_4: ya existe mercadería con ese codigo
+        if (mercaderiasPorCodigo.existe(clavePorCodigo(codigo))) {
+            return Retorno.error4("Ya existe una mercadería con ese código.");
+        }
+
+        Mercaderia mercaderia = new Mercaderia(id, codigo, descripcion, fragil, categoria);
+        mercaderiasPorId.insertar(new MercaderiaPorId(mercaderia));
+        mercaderiasPorCodigo.insertar(new MercaderiaPorCodigo(mercaderia));
+        mercaderiasPorCategoria[categoria.getIndice()].insertar(new MercaderiaPorId(mercaderia));
+
+        return Retorno.ok();
     }
 
     // ===================== 03 - PERSONA 1 =====================
     @Override
     public Retorno buscarMercaderiaPorId(String id) {
-        // TODO Persona 1:
-        //  - ERROR_1 si id vacío/null ; ERROR_2 si no existe
-        //  - valorString: "id;codigo;descripcion;fragil;categoria"
-        //  - valorEntero: cantidad de nodos recorridos en la búsqueda
-        return Retorno.noImplementada();
+        // ERROR_1: id vacío/null
+        if (esVacio(id)) {
+            return Retorno.error1("El id es obligatorio.");
+        }
+        MercaderiaPorId clave = clavePorId(id);
+        // valorEntero: cantidad de nodos recorridos durante la búsqueda
+        int visitados = mercaderiasPorId.contarVisitadosEnBusqueda(clave);
+        MercaderiaPorId encontrada = mercaderiasPorId.buscar(clave);
+        // ERROR_2: no existe
+        if (encontrada == null) {
+            return Retorno.error2("No existe una mercadería con ese id.");
+        }
+        return Retorno.ok(visitados, encontrada.getMercaderia().toString());
     }
 
     // ===================== 04 - PERSONA 1 =====================
     @Override
     public Retorno listarMercaderiasPorIdAscendente() {
-        // TODO Persona 1: recorrido in-orden ascendente del ABB por id, O(n)
-        return Retorno.noImplementada();
+        // Recorrido in-orden ascendente del ABB por id, O(n)
+        Lista<MercaderiaPorId> listado = mercaderiasPorId.listarAscendente();
+        return Retorno.ok(listado.comoString("|"));
+    }
+
+    // ----- Helpers de Persona 1 -----
+
+    private boolean esVacio(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    /** Construye una clave de búsqueda por id (solo el id es relevante para compareTo). */
+    private MercaderiaPorId clavePorId(String id) {
+        return new MercaderiaPorId(new Mercaderia(id, null, null, false, null));
+    }
+
+    /** Construye una clave de búsqueda por código (solo el código es relevante para compareTo). */
+    private MercaderiaPorCodigo clavePorCodigo(String codigo) {
+        return new MercaderiaPorCodigo(new Mercaderia(null, codigo, null, false, null));
     }
 
     // ===================== 05 - PERSONA 2 =====================
