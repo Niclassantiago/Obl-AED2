@@ -42,7 +42,14 @@ public class Lista<T> {
      * TODO Persona 1.
      */
     public void agregarAlFinal(T elemento) {
-        // TODO Persona 1
+        Nodo nuevo = new Nodo(elemento);
+        if (inicio == null) {
+            inicio = nuevo;
+        } else {
+            fin.siguiente = nuevo;
+        }
+        fin = nuevo;
+        cantidad++;
     }
 
     /**
@@ -50,8 +57,14 @@ public class Lista<T> {
      * TODO Persona 1.
      */
     public T obtener(int indice) {
-        // TODO Persona 1
-        return null;
+        if (indice < 0 || indice >= cantidad) {
+            return null;
+        }
+        Nodo actual = inicio;
+        for (int i = 0; i < indice; i++) {
+            actual = actual.siguiente;
+        }
+        return actual.dato;
     }
 
     public int getCantidad() {
@@ -69,7 +82,17 @@ public class Lista<T> {
      * TODO Persona 1.
      */
     public String comoString(String separador) {
-        // TODO Persona 1
-        return "";
+        StringBuilder sb = new StringBuilder();
+        Nodo actual = inicio;
+        boolean primero = true;
+        while (actual != null) {
+            if (!primero) {
+                sb.append(separador);
+            }
+            sb.append(actual.dato.toString());
+            primero = false;
+            actual = actual.siguiente;
+        }
+        return sb.toString();
     }
 }
