@@ -1,11 +1,5 @@
 package dominio;
 
-/**
- * Envuelve una Mercaderia para poder insertarla en un ABB ordenado por CÓDIGO.
- * Implementa Comparable comparando por el codigo.
- *
- * NOTA DE EQUIPO: lo usa Persona 2 (ops 06, 07).
- */
 public class MercaderiaPorCodigo implements Comparable<MercaderiaPorCodigo> {
 
     private final Mercaderia mercaderia;
@@ -21,11 +15,6 @@ public class MercaderiaPorCodigo implements Comparable<MercaderiaPorCodigo> {
         this.codigo = codigo;
     }
 
-    /**
-     * Clave de búsqueda por código: lleva solo el código (lo único que participa
-     * en compareTo), sin fabricar una Mercaderia ficticia. Se mantiene junto a
-     * compareTo para que ambos cambien siempre en conjunto.
-     */
     public static MercaderiaPorCodigo clave(String codigo) {
         return new MercaderiaPorCodigo(codigo);
     }

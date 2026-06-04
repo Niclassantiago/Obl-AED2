@@ -2,12 +2,6 @@ package dominio;
 
 import interfaz.Categoria;
 
-/**
- * Representa una mercadería del sistema.
- * El id y el codigo son identificadores únicos.
- *
- * NOTA DE EQUIPO: clase de dominio simple. Hacerla JUNTOS al inicio.
- */
 public class Mercaderia {
 
     private final String id;
@@ -43,11 +37,7 @@ public class Mercaderia {
     public Categoria getCategoria() {
         return categoria;
     }
-
-    /**
-     * Formato pedido por la letra para valorString:
-     * id;codigo;descripcion;fragil;categoria
-     */
+    
     @Override
     public String toString() {
         return id + ";" + codigo + ";" + descripcion + ";" + fragil + ";" + categoria.getTexto();

@@ -1,28 +1,5 @@
 package dominio;
 
-/**
- * Grafo DIRIGIDO de centros logísticos.
- *
- * La letra aclara que el grafo NO necesita ser genérico.
- * Las conexiones NO son bidireccionales: una conexión A->B no implica B->A.
- *
- * ============================================================
- * RESPONSABLE: Persona 2 (dueña del Grafo + Cola).
- * ============================================================
- *
- * REPRESENTACIÓN ELEGIDA:
- *   - Un arreglo 'centros' donde el índice de cada centro es el orden en
- *     que se registró. El mapeo codigo -> índice se resuelve por búsqueda
- *     lineal (indiceDe), porque la letra prohíbe HashMap y las operaciones
- *     de grafo no tienen restricción de eficiencia.
- *   - Una matriz de adyacencia 'adyacencia' de tamaño maxCentros x maxCentros.
- *     adyacencia[i][j] == null  -> NO hay conexión de i a j.
- *     adyacencia[i][j] != null  -> hay conexión, y el objeto Conexion guarda
- *                                  los DOS pesos (distancia en km y tiempo en min).
- *
- * Estructuras a NO usar: ArrayList, HashMap, etc. (prohibido por la letra).
- * Acá solo se usan arreglos nativos, permitidos.
- */
 public class Grafo {
 
     private final int maxCentros;
@@ -37,11 +14,6 @@ public class Grafo {
     // Costo total del último caminoMinimo calculado (ver getUltimoCostoMinimo).
     private int ultimoCostoMinimo;
 
-    /**
-     * Guarda los dos pesos de una conexión dirigida.
-     * Tener un objeto (en vez de dos matrices de int separadas) mantiene
-     * los dos pesos juntos y deja claro con null cuándo no hay arista.
-     */
     private static class Conexion {
         final int distancia; // km
         final int tiempo;    // minutos
@@ -56,15 +28,10 @@ public class Grafo {
         this.maxCentros = maxCentros;
         this.cantidadCentros = 0;
         this.centros = new CentroLogistico[maxCentros];
-        this.adyacencia = new Conexion[maxCentros][maxCentros]; // todo null por defecto
+        this.adyacencia = new Conexion[maxCentros][maxCentros];
         this.ultimoCostoMinimo = 0;
     }
 
-    /**
-     * Devuelve el índice del centro con ese codigo, o -1 si no existe.
-     * Búsqueda lineal O(cantidadCentros).
-     * Método auxiliar interno (lo usa todo el resto del grafo).
-     */
     private int indiceDe(String codigo) {
         for (int i = 0; i < cantidadCentros; i++) {
             if (centros[i].getCodigo().equals(codigo)) {
@@ -74,25 +41,15 @@ public class Grafo {
         return -1;
     }
 
-    /**
-     * Agrega un centro logístico al grafo (le asigna el siguiente índice libre).
-     * Precondición: hay lugar (cantidadCentros < maxCentros).
-     */
     public void agregarCentro(CentroLogistico centro) {
         centros[cantidadCentros] = centro;
         cantidadCentros++;
     }
 
-    /**
-     * Indica si existe un centro con ese codigo.
-     */
     public boolean existeCentro(String codigo) {
         return indiceDe(codigo) != -1;
     }
 
-    /**
-     * Devuelve el centro con ese codigo, o null.
-     */
     public CentroLogistico obtenerCentro(String codigo) {
         int i = indiceDe(codigo);
         return (i == -1) ? null : centros[i];
@@ -102,19 +59,12 @@ public class Grafo {
         return cantidadCentros >= maxCentros;
     }
 
-    /**
-     * Registra una conexión dirigida origen -> destino con distancia y tiempo.
-     * Precondición: ambos centros existen (lo valida ImplementacionSistema).
-     */
     public void agregarConexion(String codigoOrigen, String codigoDestino, int distancia, int tiempo) {
         int i = indiceDe(codigoOrigen);
         int j = indiceDe(codigoDestino);
         adyacencia[i][j] = new Conexion(distancia, tiempo);
     }
 
-    /**
-     * Indica si existe una conexión dirigida origen -> destino.
-     */
     public boolean existeConexion(String codigoOrigen, String codigoDestino) {
         int i = indiceDe(codigoOrigen);
         int j = indiceDe(codigoDestino);
@@ -124,38 +74,13 @@ public class Grafo {
         return adyacencia[i][j] != null;
     }
 
-    /**
-     * Operación 11: centros alcanzables desde 'codigoOrigen' usando
-     * hasta 'cantidad' conexiones (BFS por niveles). Sin repetidos.
-     *
-     * Usa la Cola&lt;T&gt; genérica del equipo.
-     *
-     * TODO Persona 1 (consume el grafo de Persona 2).
-     *
-     * NOTA PARA PERSONA 1: todo lo que necesitás ya está disponible dentro
-     * de esta clase: 'centros', 'cantidadCentros', la matriz 'adyacencia',
-     * el auxiliar indiceDe(codigo) y la Cola genérica. Para el BFS por niveles
-     * conviene un boolean[cantidadCentros] de visitados y encolar índices
-     * (Cola&lt;Integer&gt;) junto con el nivel, o encolar por tandas.
-     */
+
     public Lista<CentroLogistico> centrosHastaNConexiones(String codigoOrigen, int cantidad) {
         // TODO Persona 1
         return new Lista<>();
     }
 
-    /**
-     * Operaciones 12 y 13: camino de costo mínimo (Dijkstra).
-     * El parámetro 'usarTiempo' decide el peso: true -> tiempo, false -> distancia.
-     * Devuelve el camino como Lista de centros (origen y destino incluidos).
-     * Si no hay camino, devuelve una Lista vacía (lo interpreta el llamador
-     * como ERROR_4). El costo total queda en getUltimoCostoMinimo().
-     *
-     * Dijkstra O(V^2) con arreglos nativos: en cada paso se busca el no
-     * visitado de menor distancia con un barrido lineal. Es suficiente porque
-     * estas operaciones NO tienen restricción de eficiencia, y evita tener que
-     * implementar una cola de prioridad (que además no podríamos tomar de
-     * java.util).
-     */
+
     public Lista<CentroLogistico> caminoMinimo(String codigoOrigen, String codigoDestino, boolean usarTiempo) {
         int origen = indiceDe(codigoOrigen);
         int destino = indiceDe(codigoDestino);
@@ -238,10 +163,7 @@ public class Grafo {
         return camino;
     }
 
-    /**
-     * Costo total del último caminoMinimo calculado (km o minutos según
-     * el 'usarTiempo' de esa llamada). Vale 0 si no hubo camino.
-     */
+
     public int getUltimoCostoMinimo() {
         return ultimoCostoMinimo;
     }
