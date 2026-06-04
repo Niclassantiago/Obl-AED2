@@ -155,22 +155,49 @@ public class ImplementacionSistema implements Sistema {
     @Override
     public Retorno registrarCentroLogistico(String codigo, String nombre,
                                             String departamento, String direccion) {
-        // TODO Persona 2:
-        //  - ERROR_1 si el grafo está lleno (maxCentros alcanzado)
-        //  - ERROR_2 si codigo/nombre/departamento/direccion vacíos o null
-        //  - ERROR_3 si ya existe un centro con ese codigo
-        return Retorno.noImplementada();
+        // Orden de validación según la letra: 1) lleno, 2) vacío/null, 3) duplicado.
+        if (grafo.estaLleno()) {
+            return Retorno.error1("Ya se alcanzó el máximo de centros (maxCentros)");
+        }
+        if (esVacio(codigo) || esVacio(nombre) || esVacio(departamento) || esVacio(direccion)) {
+            return Retorno.error2("codigo, nombre, departamento y direccion no pueden ser vacíos ni null");
+        }
+        if (grafo.existeCentro(codigo)) {
+            return Retorno.error3("Ya existe un centro logístico con ese codigo");
+        }
+
+        CentroLogistico centro = new CentroLogistico(codigo, nombre, departamento, direccion);
+        grafo.agregarCentro(centro);
+        return Retorno.ok();
     }
 
     // ===================== 10 - PERSONA 2 =====================
     @Override
     public Retorno registrarConexion(String codigoOrigen, String codigoDestino,
                                      int distancia, int tiempo) {
-        // TODO Persona 2:
-        //  - ERROR_1 parámetros vacíos/null ; ERROR_2/3 centros inexistentes
-        //  - ERROR_4 distancia <= 0 ; ERROR_5 tiempo <= 0
-        //  - ERROR_6 si ya existe la conexión origen->destino
-        return Retorno.noImplementada();
+        // Orden de validación según la letra: 1) vacío/null, 2) no existe origen,
+        // 3) no existe destino, 4) distancia<=0, 5) tiempo<=0, 6) conexión ya existe.
+        if (esVacio(codigoOrigen) || esVacio(codigoDestino)) {
+            return Retorno.error1("Los códigos de origen y destino no pueden ser vacíos ni null");
+        }
+        if (!grafo.existeCentro(codigoOrigen)) {
+            return Retorno.error2("No existe el centro logístico de origen");
+        }
+        if (!grafo.existeCentro(codigoDestino)) {
+            return Retorno.error3("No existe el centro logístico de destino");
+        }
+        if (distancia <= 0) {
+            return Retorno.error4("La distancia debe ser mayor a cero");
+        }
+        if (tiempo <= 0) {
+            return Retorno.error5("El tiempo debe ser mayor a cero");
+        }
+        if (grafo.existeConexion(codigoOrigen, codigoDestino)) {
+            return Retorno.error6("Ya existe una conexión de ese origen a ese destino");
+        }
+
+        grafo.agregarConexion(codigoOrigen, codigoDestino, distancia, tiempo);
+        return Retorno.ok();
     }
 
     // ===================== 11 - PERSONA 1 =====================
@@ -186,17 +213,61 @@ public class ImplementacionSistema implements Sistema {
     // ===================== 12 - PERSONA 2 =====================
     @Override
     public Retorno viajeCostoMinimoDistancia(String codigoOrigen, String codigoDestino) {
-        // TODO Persona 2 (Dijkstra por distancia):
-        //  - ERROR_1 parámetros vacíos/null ; ERROR_2/3 centros inexistentes
-        //  - ERROR_4 si no hay camino
-        //  - valorEntero: total de km ; valorString: camino origen..destino
-        return Retorno.noImplementada();
+        // Dijkstra usando DISTANCIA como peso (usarTiempo = false).
+        return viajeCostoMinimo(codigoOrigen, codigoDestino, false);
     }
 
     // ===================== 13 - PERSONA 2 =====================
     @Override
     public Retorno viajeCostoMinimoTiempo(String codigoOrigen, String codigoDestino) {
-        // TODO Persona 2 (Dijkstra por tiempo): mismo esquema que la 12
-        return Retorno.noImplementada();
+        // Dijkstra usando TIEMPO como peso (usarTiempo = true).
+        return viajeCostoMinimo(codigoOrigen, codigoDestino, true);
+    }
+
+    /**
+     * Lógica común a las ops 12 y 13. Lo único que cambia entre ellas es el
+     * peso a minimizar, decidido por 'usarTiempo' (true = minutos, false = km).
+     *
+     * Orden de validación (según la letra): 1) vacío/null, 2) no existe origen,
+     * 3) no existe destino, 4) no hay camino.
+     *
+     * En OK: valorEntero = costo total (km o min), valorString = camino completo
+     * origen..destino, con cada centro en formato "codigo;nombre;departamento;
+     * direccion" separados por "|" (sin "|" final).
+     */
+    private Retorno viajeCostoMinimo(String codigoOrigen, String codigoDestino, boolean usarTiempo) {
+        if (esVacio(codigoOrigen) || esVacio(codigoDestino)) {
+            return Retorno.error1("Los códigos de origen y destino no pueden ser vacíos ni null");
+        }
+        if (!grafo.existeCentro(codigoOrigen)) {
+            return Retorno.error2("No existe el centro logístico de origen");
+        }
+        if (!grafo.existeCentro(codigoDestino)) {
+            return Retorno.error3("No existe el centro logístico de destino");
+        }
+
+        Lista<CentroLogistico> camino = grafo.caminoMinimo(codigoOrigen, codigoDestino, usarTiempo);
+
+        // caminoMinimo devuelve una Lista vacía cuando no hay camino posible.
+        // (Si origen == destino devuelve un único centro y costo 0, lo cual es OK.)
+        if (camino.estaVacia()) {
+            return Retorno.error4("No existe camino entre el origen y el destino");
+        }
+
+        int costo = grafo.getUltimoCostoMinimo();
+        String valorString = camino.comoString("|"); // los toString de CentroLogistico ya dan el formato
+        return Retorno.ok(costo, valorString);
+    }
+
+
+    // ===================== Auxiliares privados =====================
+
+    /**
+     * Un String se considera "vacío" si es null o si, al quitarle los espacios,
+     * no queda nada. La letra (op 02) trata " " (solo espacios) como vacío,
+     * por eso usamos trim().
+     */
+    private boolean esVacio(String s) {
+        return s == null || s.trim().isEmpty();
     }
 }
