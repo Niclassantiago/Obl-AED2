@@ -75,9 +75,54 @@ public class Grafo {
     }
 
 
+    /**
+     * BFS por niveles desde el centro 'codigoOrigen'. Devuelve los centros
+     * alcanzables usando a lo sumo 'cantidad' conexiones (hops), SIN incluir al
+     * propio origen, ordenados por código creciente y sin repetidos.
+     *
+     * El recorrido usa la Cola genérica. Para devolverlos ordenados por código
+     * (el BFS los descubre por nivel, no por código) se vuelcan en un ABB por
+     * código y se listan en in-orden ascendente. El ABB y el 'visitado[]'
+     * garantizan que no haya repetidos.
+     */
     public Lista<CentroLogistico> centrosHastaNConexiones(String codigoOrigen, int cantidad) {
-        // TODO Persona 1
-        return new Lista<>();
+        Lista<CentroLogistico> resultado = new Lista<>();
+        int origen = indiceDe(codigoOrigen);
+        if (origen == -1) {
+            return resultado; // defensivo: el llamador ya validó la existencia
+        }
+
+        boolean[] visitado = new boolean[cantidadCentros];
+        int[] nivel = new int[cantidadCentros];
+        ABB<CentroPorCodigo> ordenados = new ABB<>();
+
+        Cola<Integer> cola = new Cola<>();
+        visitado[origen] = true;
+        nivel[origen] = 0;
+        cola.encolar(origen);
+
+        while (!cola.estaVacia()) {
+            int u = cola.desencolar();
+            // No expandir más allá del límite de conexiones permitido.
+            if (nivel[u] == cantidad) {
+                continue;
+            }
+            for (int v = 0; v < cantidadCentros; v++) {
+                if (adyacencia[u][v] != null && !visitado[v]) {
+                    visitado[v] = true;
+                    nivel[v] = nivel[u] + 1;
+                    ordenados.insertar(new CentroPorCodigo(centros[v]));
+                    cola.encolar(v);
+                }
+            }
+        }
+
+        // Volcar el ABB (ascendente por código) a la lista de resultado.
+        Lista<CentroPorCodigo> asc = ordenados.listarAscendente();
+        for (int i = 0; i < asc.getCantidad(); i++) {
+            resultado.agregarAlFinal(asc.obtener(i).getCentro());
+        }
+        return resultado;
     }
 
 

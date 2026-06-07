@@ -185,14 +185,20 @@ public class ImplementacionSistema implements Sistema {
 
     @Override
     public Retorno redCentrosPorCantidadDeConexiones(String codigoOrigen, int cantidad) {
-        // PENDIENTE: operación 11 (aún no implementada).
-        // BFS por niveles sobre el grafo, usando la Cola genérica. Validaciones:
-        //  - ERROR_1 si cantidad < 0
-        //  - ERROR_2 si codigo es vacío/null
-        //  - ERROR_3 si el centro no está registrado
-        // Listar los centros alcanzables con hasta 'cantidad' conexiones,
-        // ordenados por código creciente y sin repetidos.
-        return Retorno.noImplementada();
+        if (cantidad < 0) {
+            return Retorno.error1("La cantidad de conexiones no puede ser negativa");
+        }
+        if (esVacio(codigoOrigen)) {
+            return Retorno.error2("El código de origen no puede ser vacío ni null");
+        }
+        if (!grafo.existeCentro(codigoOrigen)) {
+            return Retorno.error3("No existe un centro logístico con ese código");
+        }
+
+        // BFS por niveles (≤ cantidad conexiones), ya ordenado por código y sin
+        // repetidos. El toString de CentroLogistico da el formato pedido.
+        Lista<CentroLogistico> centros = grafo.centrosHastaNConexiones(codigoOrigen, cantidad);
+        return Retorno.ok(centros.comoString("|"));
     }
 
     @Override
