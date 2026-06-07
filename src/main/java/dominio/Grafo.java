@@ -77,8 +77,9 @@ public class Grafo {
 
     /**
      * BFS por niveles desde el centro 'codigoOrigen'. Devuelve los centros
-     * alcanzables usando a lo sumo 'cantidad' conexiones (hops), SIN incluir al
-     * propio origen, ordenados por código creciente y sin repetidos.
+     * alcanzables usando a lo sumo 'cantidad' conexiones (hops), INCLUYENDO al
+     * propio origen (alcanzable con 0 conexiones), ordenados por código
+     * creciente y sin repetidos.
      *
      * El recorrido usa la Cola genérica. Para devolverlos ordenados por código
      * (el BFS los descubre por nivel, no por código) se vuelcan en un ABB por
@@ -99,6 +100,7 @@ public class Grafo {
         Cola<Integer> cola = new Cola<>();
         visitado[origen] = true;
         nivel[origen] = 0;
+        ordenados.insertar(new CentroPorCodigo(centros[origen]));
         cola.encolar(origen);
 
         while (!cola.estaVacia()) {

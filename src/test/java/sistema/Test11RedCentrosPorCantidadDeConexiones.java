@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *     Z   (aislado, sin conexiones)
  *
  * D es alcanzable desde A en 2 conexiones por dos caminos (vía B y vía C):
- * sirve para verificar que no se repite. El origen nunca se incluye y la
- * salida va ordenada por código creciente, sin "|" final.
+ * sirve para verificar que no se repite. El origen SÍ se incluye (alcanzable
+ * con 0 conexiones) y la salida va ordenada por código creciente, sin "|" final.
  */
 public class Test11RedCentrosPorCantidadDeConexiones {
     private Retorno retorno;
@@ -66,18 +66,19 @@ public class Test11RedCentrosPorCantidadDeConexiones {
     }
 
     @Test
-    void cantidadCeroNoAlcanzaNingunCentro() {
+    void cantidadCeroSoloDevuelveElOrigen() {
         retorno = s.redCentrosPorCantidadDeConexiones("A", 0);
         assertEquals(Retorno.Resultado.OK, retorno.getResultado());
-        assertEquals("", retorno.getValorString());
+        assertEquals("A;Centro A;Montevideo;Dir A", retorno.getValorString());
     }
 
     @Test
-    void unaConexionDevuelveVecinosOrdenadosSinOrigen() {
+    void unaConexionDevuelveOrigenYVecinosOrdenados() {
         retorno = s.redCentrosPorCantidadDeConexiones("A", 1);
         assertEquals(Retorno.Resultado.OK, retorno.getResultado());
         assertEquals(
-                "B;Centro B;Montevideo;Dir B" +
+                "A;Centro A;Montevideo;Dir A" +
+                "|B;Centro B;Montevideo;Dir B" +
                 "|C;Centro C;Canelones;Dir C",
                 retorno.getValorString());
     }
@@ -88,7 +89,8 @@ public class Test11RedCentrosPorCantidadDeConexiones {
         retorno = s.redCentrosPorCantidadDeConexiones("A", 2);
         assertEquals(Retorno.Resultado.OK, retorno.getResultado());
         assertEquals(
-                "B;Centro B;Montevideo;Dir B" +
+                "A;Centro A;Montevideo;Dir A" +
+                "|B;Centro B;Montevideo;Dir B" +
                 "|C;Centro C;Canelones;Dir C" +
                 "|D;Centro D;Maldonado;Dir D",
                 retorno.getValorString());
@@ -96,12 +98,13 @@ public class Test11RedCentrosPorCantidadDeConexiones {
 
     @Test
     void cantidadGrandeAlcanzaTodoLoConectado() {
-        // Con un límite alto se alcanza todo lo conectado (B, C, D, E),
-        // nunca el origen A ni el centro aislado Z.
+        // Con un límite alto se alcanza todo lo conectado (A, B, C, D, E),
+        // incluyendo el origen A pero nunca el centro aislado Z.
         retorno = s.redCentrosPorCantidadDeConexiones("A", 99);
         assertEquals(Retorno.Resultado.OK, retorno.getResultado());
         assertEquals(
-                "B;Centro B;Montevideo;Dir B" +
+                "A;Centro A;Montevideo;Dir A" +
+                "|B;Centro B;Montevideo;Dir B" +
                 "|C;Centro C;Canelones;Dir C" +
                 "|D;Centro D;Maldonado;Dir D" +
                 "|E;Centro E;Salto;Dir E",
@@ -109,9 +112,9 @@ public class Test11RedCentrosPorCantidadDeConexiones {
     }
 
     @Test
-    void centroAisladoNoAlcanzaNada() {
+    void centroAisladoSoloSeAlcanzaASiMismo() {
         retorno = s.redCentrosPorCantidadDeConexiones("Z", 5);
         assertEquals(Retorno.Resultado.OK, retorno.getResultado());
-        assertEquals("", retorno.getValorString());
+        assertEquals("Z;Centro Z;Rivera;Dir Z", retorno.getValorString());
     }
 }
