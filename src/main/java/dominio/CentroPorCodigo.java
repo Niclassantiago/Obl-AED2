@@ -4,7 +4,7 @@ package dominio;
  * Envuelve un CentroLogistico para poder insertarlo en un ABB ordenado por
  * CÓDIGO. Lo usa la operación 11: tras el BFS, los centros alcanzables se
  * vuelcan en un ABB para obtenerlos ordenados por código (ascendente) y sin
- * repetidos, sin recurrir a java.util.
+ * repetidos.
  */
 public class CentroPorCodigo implements Comparable<CentroPorCodigo> {
 
